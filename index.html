@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PayScan — Instant QR Payments</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Clash+Display:wght@400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Particles -->
+<div class="particles" id="particles"></div>
+
+<!-- Header -->
+<header>
+  <div class="logo">Pay<span>Scan</span></div>
+  <div class="status-badge">
+    <div class="status-dot"></div>
+    SECURE · ENCRYPTED
+  </div>
+</header>
+
+<!-- Main -->
+<main>
+  <!-- Left: Form -->
+  <div class="left-panel">
+    <h1>Receive<br><em>Instant</em><br>Payments</h1>
+    <p class="subtitle">Generate a dynamic QR code. Anyone with a compatible app can scan and pay you in seconds — no account needed.</p>
+
+    <!-- Payment method tags -->
+    <div class="method-tags">
+      <div class="tag active" onclick="selectMethod(this,'UPI')">UPI</div>
+      <div class="tag" onclick="selectMethod(this,'PayPal')">PayPal</div>
+      <div class="tag" onclick="selectMethod(this,'Crypto')">Crypto</div>
+      <div class="tag" onclick="selectMethod(this,'Bank')">Bank Transfer</div>
+      <div class="tag" onclick="selectMethod(this,'Custom')">Custom URL</div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-group" id="upi-group">
+        <label class="form-label">UPI ID / Payment Address</label>
+        <input type="text" id="payment-address" placeholder="yourname@upi" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Your Name</label>
+        <input type="text" id="payee-name" placeholder="John Doe" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Amount</label>
+        <div class="amount-row">
+          <select class="currency-select" id="currency">
+            <option value="INR">₹ INR</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="GBP">£ GBP</option>
+            <option value="BTC">₿ BTC</option>
+          </select>
+          <input type="number" id="amount" placeholder="0.00" min="0" step="0.01" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Note / Description (optional)</label>
+        <input type="text" id="note" placeholder="For coffee, rent, invoice #42…" />
+      </div>
+
+      <div class="divider">OPTIONS</div>
+
+      <div class="form-group">
+        <label class="form-label">QR Expiry Timer</label>
+        <select id="expiry">
+          <option value="0">No expiry</option>
+          <option value="300">5 minutes</option>
+          <option value="600" selected>10 minutes</option>
+          <option value="1800">30 minutes</option>
+          <option value="3600">1 hour</option>
+        </select>
+      </div>
+
+      <button class="generate-btn" onclick="generateQR()">
+        Generate Payment QR →
+      </button>
+    </div>
+  </div>
+
+  <!-- Right: QR Panel -->
+  <div class="qr-panel" id="qr-panel">
+    <div class="qr-placeholder" id="qr-placeholder">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <rect x="4" y="4" width="16" height="16" rx="2" stroke="#6b6b88" stroke-width="2"/>
+        <rect x="7" y="7" width="10" height="10" rx="1" fill="#6b6b88"/>
+        <rect x="28" y="4" width="16" height="16" rx="2" stroke="#6b6b88" stroke-width="2"/>
+        <rect x="31" y="7" width="10" height="10" rx="1" fill="#6b6b88"/>
+        <rect x="4" y="28" width="16" height="16" rx="2" stroke="#6b6b88" stroke-width="2"/>
+        <rect x="7" y="31" width="10" height="10" rx="1" fill="#6b6b88"/>
+        <rect x="28" y="28" width="4" height="4" fill="#6b6b88"/>
+        <rect x="36" y="28" width="8" height="4" fill="#6b6b88"/>
+        <rect x="28" y="36" width="8" height="8" fill="#6b6b88"/>
+        <rect x="40" y="36" width="4" height="4" fill="#6b6b88"/>
+      </svg>
+      Fill the form to generate your QR
+    </div>
+
+    <div class="qr-wrapper">
+      <div id="qrcode-container">
+        <div class="qr-frame"></div>
+        <div class="scan-line" id="scan-line"></div>
+      </div>
+    </div>
+
+    <div class="payment-meta" id="payment-meta">
+      <div class="amount-display" id="display-amount">—</div>
+      <div class="payee-name" id="display-payee">—</div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;" id="display-method">UPI</div>
+
+      <div class="qr-actions">
+        <button class="btn-ghost" onclick="downloadQR()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </button>
+        <button class="btn-ghost" onclick="copyLink()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Link
+        </button>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-ring" id="timer-ring">
+      <div class="timer-label">Expires in</div>
+      <div class="timer-circle">
+        <svg width="56" height="56" viewBox="0 0 56 56">
+          <circle class="track" cx="28" cy="28" r="22"/>
+          <circle class="progress" cx="28" cy="28" r="22" id="timer-progress"/>
+        </svg>
+        <div class="timer-text" id="timer-text">—</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Success overlay -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-card">
+    <div class="success-icon">✓</div>
+    <div class="success-title">Payment Received!</div>
+    <div class="success-subtitle" id="success-details">
+      Your payment has been confirmed and processed successfully.
+    </div>
+    <button class="btn-new" onclick="resetAll()">Create New QR</button>
+  </div>
+</div>
+
+<div class="copied-toast" id="toast">Link copied!</div>
+
+<script src="script.js"></script>
+</body>
+</html>
